@@ -1,9 +1,4 @@
-"""Saves and loads progress (unlocked levels, stars, settings) as a small JSON file.
-
-Never crashes: a missing or damaged file simply gives the default values.
-"""
 import json
-
 from config import SAVE_PATH
 
 

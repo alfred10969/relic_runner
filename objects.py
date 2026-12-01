@@ -1,22 +1,14 @@
-"""Things placed in a level: collectibles, keys, doors, hiding spots and the exit. (Dev 1)
-
-All drawing uses simple placeholder shapes. To switch to sprites later, replace the
-body of each draw() method (the logic does not need to change).
-"""
 import math
-
 import pygame
-
 from config import TILE, COLORS
 from world import World
 
 
 class Collectible:
-    """A relic (required) or a bonus item (optional)."""
 
     def __init__(self, tile, kind):
         self.tile = tile
-        self.kind = kind                     # "relic" or "bonus"
+        self.kind = kind                     
         self.x, self.y = World.tile_center(*tile)
         self.collected = False
 

@@ -1,14 +1,4 @@
-"""Entry point: run `python main.py`. Keep this file small.
-
-Display: the whole game is drawn onto an 800x600 canvas (self.screen). Each frame the
-canvas is scaled to fit the window, keeping its shape (black bars if the window has a
-different shape). This is what makes fullscreen and window resizing work without any
-change to the scenes. Mouse positions are converted back to canvas coordinates.
-
-Fullscreen: F11 or Alt+Enter anywhere, or the Settings screen. The choice is saved.
-"""
 import pygame
-
 import audio
 import save_system
 from config import SCREEN_W, SCREEN_H, FPS, TITLE
@@ -27,9 +17,9 @@ class App:
 
         self.fullscreen = bool(s.get("fullscreen", False))
         self._windowed_size = (SCREEN_W, SCREEN_H)
-        self._view = (0, 0, SCREEN_W, SCREEN_H)       # where the canvas sits inside the window
+        self._view = (0, 0, SCREEN_W, SCREEN_H)      
         self._set_mode()
-        self.screen = pygame.Surface((SCREEN_W, SCREEN_H))   # the canvas every scene draws on
+        self.screen = pygame.Surface((SCREEN_W, SCREEN_H))  
         self._layout()
 
         self.clock = pygame.time.Clock()
@@ -37,24 +27,24 @@ class App:
         self.running = True
         self.scene = MenuScene(self)
 
-    # ---- fonts and scenes ---------------------------------------------------
+    
     def font(self, size):
         if size not in self._fonts:
-            self._fonts[size] = pygame.font.Font(None, size)   # swap in a pixel font here later
+            self._fonts[size] = pygame.font.Font(None, size)   
         return self._fonts[size]
 
     def change_scene(self, scene):
         self.scene = scene
 
-    # ---- display ------------------------------------------------------------
+    
     def _set_mode(self):
         try:
             if self.fullscreen:
-                pygame.display.set_mode((0, 0), pygame.FULLSCREEN)      # (0, 0) = use the desktop size
+                pygame.display.set_mode((0, 0), pygame.FULLSCREEN)      
             else:
                 pygame.display.set_mode(self._windowed_size, pygame.RESIZABLE)
         except pygame.error:
-            self.fullscreen = False                                       # could not go fullscreen: stay windowed
+            self.fullscreen = False                                       
             pygame.display.set_mode((SCREEN_W, SCREEN_H), pygame.RESIZABLE)
 
     def _layout(self):
@@ -75,7 +65,7 @@ class App:
     def set_fullscreen(self, on):
         if on == self.fullscreen:
             return
-        if not self.fullscreen:                                           # remember the window size
+        if not self.fullscreen:                                           
             self._windowed_size = pygame.display.get_surface().get_size()
         self.fullscreen = on
         self._set_mode()
@@ -91,18 +81,18 @@ class App:
         win = pygame.display.get_surface()
         x, y, w, h = self._view
         if (x, y) != (0, 0):
-            win.fill((0, 0, 0))                                           # black bars
+            win.fill((0, 0, 0))                                           
         if (w, h) == (SCREEN_W, SCREEN_H):
             win.blit(self.screen, (x, y))
         else:
             dest = win.subsurface((x, y, w, h))
             if w % SCREEN_W == 0 and h % SCREEN_H == 0:
-                pygame.transform.scale(self.screen, (w, h), dest)         # exact multiple: crisp
+                pygame.transform.scale(self.screen, (w, h), dest)         
             else:
                 pygame.transform.smoothscale(self.screen, (w, h), dest)
         pygame.display.flip()
 
-    # ---- main loop ----------------------------------------------------------
+    
     def run(self):
         while self.running:
             dt = min(self.clock.tick(FPS) / 1000.0, 0.05)

@@ -1,8 +1,5 @@
-"""Shared UI helpers: text, stars, buttons and keyboard/mouse menus. (Dev 2)"""
 import math
-
 import pygame
-
 import audio
 from config import COLORS
 
@@ -58,12 +55,12 @@ class Button:
         self.label = label
         self.on_click = on_click
         self.enabled = enabled
-        self.stars = stars          # None = no stars shown, 0-3 = show that many
+        self.stars = stars          
         self.rect = pygame.Rect(0, 0, 0, 0)
 
 
 class ButtonList:
-    """A vertical menu. Mouse: hover and click. Keyboard: up/down, Enter or Space."""
+   
 
     def __init__(self, app, buttons, center_x, top, width=380, height=44, gap=12):
         self.app = app

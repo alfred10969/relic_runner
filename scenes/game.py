@@ -1,8 +1,5 @@
-"""The gameplay scene: ties together the world, player, guards and objects. (Dev 1)"""
 import math
-
 import pygame
-
 import audio
 import save_system
 from config import MAP_W, MAP_H, INTERACT_RADIUS, TILE, COLORS
@@ -38,7 +35,7 @@ class GameScene(Scene):
         self.chased = False
         self.done = False
 
-    # ---- helpers ------------------------------------------------------------
+   
     @property
     def name(self):
         return self.data.name
@@ -58,7 +55,7 @@ class GameScene(Scene):
         return self.nearest_hiding_spot() is not None
 
     def calculate_stars(self):
-        """GDD section I: 1 = finish, +1 = all bonus items, +1 = never chased."""
+        
         stars = 1
         if all(b.collected for b in self.bonuses):
             stars += 1
@@ -66,7 +63,7 @@ class GameScene(Scene):
             stars += 1
         return stars
 
-    # ---- events -------------------------------------------------------------
+   
     def handle_event(self, event):
         if event.type != pygame.KEYDOWN or self.done:
             return
@@ -92,7 +89,7 @@ class GameScene(Scene):
         p.x, p.y = spot.center
         audio.play_sfx("hide")
 
-    # ---- update -------------------------------------------------------------
+   
     def update(self, dt):
         if self.done:
             return
@@ -152,7 +149,7 @@ class GameScene(Scene):
         from scenes.complete import LevelCompleteScene
         self.app.change_scene(LevelCompleteScene(self.app, self.index, stats, self.snapshot()))
 
-    # ---- drawing ------------------------------------------------------------
+   
     def draw(self, surface):
         surface.fill(COLORS["bg"])
         surface.blit(self.world_surface, (0, 0))

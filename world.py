@@ -1,9 +1,6 @@
-"""The tile map: collision, line of sight, ray casting and path finding."""
 import math
 from collections import deque
-
 import pygame
-
 from config import TILE, COLORS
 
 
@@ -13,9 +10,9 @@ class World:
         self.h = len(rows)
         self.w = len(rows[0])
         self.walls = [[ch == "#" for ch in row] for row in rows]
-        self.doors = {}          # (tx, ty) -> locked Door (blocks movement and sight)
+        self.doors = {}          
 
-    # ---- coordinates --------------------------------------------------------
+   
     @staticmethod
     def tile_center(tx, ty):
         return (tx * TILE + TILE / 2, ty * TILE + TILE / 2)
@@ -24,7 +21,7 @@ class World:
     def pos_to_tile(x, y):
         return (int(x // TILE), int(y // TILE))
 
-    # ---- solidity -----------------------------------------------------------
+   
     def is_solid(self, tx, ty):
         if not (0 <= tx < self.w and 0 <= ty < self.h):
             return True
@@ -37,9 +34,9 @@ class World:
                     return True
         return False
 
-    # ---- sight --------------------------------------------------------------
+   
     def line_of_sight(self, a, b):
-        """True if no wall or locked door lies on the straight line a -> b."""
+        
         ax, ay = a
         bx, by = b
         steps = max(1, int(math.hypot(bx - ax, by - ay) // 6))
@@ -52,7 +49,7 @@ class World:
         return True
 
     def cast_ray(self, x, y, angle, max_dist, step=4):
-        """Walk along a ray until it hits something; used to draw vision cones."""
+       
         dx, dy = math.cos(angle), math.sin(angle)
         last = (x, y)
         d = 0
@@ -64,9 +61,9 @@ class World:
             last = (px, py)
         return last
 
-    # ---- path finding (breadth-first search, 4 directions) -------------------
+    
     def find_path(self, start, goal):
-        """Return a list of tile-centre positions from start (excluded) to goal, or None."""
+      
         if start == goal:
             return []
         if self.is_solid(*goal):
@@ -92,9 +89,9 @@ class World:
         path.reverse()
         return path
 
-    # ---- drawing ------------------------------------------------------------
+    
     def render(self):
-        """Pre-render the static map once (walls and floors)."""
+       
         surf = pygame.Surface((self.w * TILE, self.h * TILE))
         surf.fill(COLORS["bg"])
         floors = (COLORS["floor"], COLORS["floor_alt"], COLORS["floor_alt2"])

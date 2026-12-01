@@ -1,6 +1,4 @@
-"""The player character. (Dev 1)"""
 import pygame
-
 from config import PLAYER_SIZE, PLAYER_WALK_SPEED, PLAYER_SNEAK_SPEED, COLORS
 from world import World
 
@@ -39,12 +37,12 @@ class Player:
         dy = int(bool(pressed[pygame.K_s] or pressed[pygame.K_DOWN])) - int(bool(pressed[pygame.K_w] or pressed[pygame.K_UP]))
         if dx == 0 and dy == 0:
             return
-        if dx and dy:                      # keep diagonal speed equal to straight speed
+        if dx and dy:                      
             dx *= 0.7071
             dy *= 0.7071
         self.facing = (dx, dy)
         speed = PLAYER_SNEAK_SPEED if self.sneaking else PLAYER_WALK_SPEED
-        # Move one axis at a time so the player slides along walls instead of sticking.
+       
         nx = self.x + dx * speed * dt
         if not world.rect_collides(self.rect_at(nx, self.y)):
             self.x = nx

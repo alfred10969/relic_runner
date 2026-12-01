@@ -1,6 +1,4 @@
-"""Heads-up display drawn under the map. (Dev 2)"""
 import pygame
-
 from config import MAP_W, MAP_H, HUD_H, COLORS
 from ui import draw_text
 

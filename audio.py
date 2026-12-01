@@ -1,23 +1,10 @@
-"""Audio helper. Safe to use even when no sound files or no sound device exist.
-
-Sound effects : assets/sounds/<name>.wav  (or .ogg)
-Music tracks  : assets/music/<name>.ogg   (or .wav / .mp3)
-
-The files are created by tools/generate_audio.py, or you can drop in your own with
-the same names. Names used by the game:
-  SFX   : click, pickup, alert, spotted, caught, complete, door, hide
-  Music : menu (menus), theme (during a level)
-"""
 import os
-
 import pygame
-
 from config import ASSET_DIR
 
 SFX_NAMES = ("click", "pickup", "alert", "spotted", "caught", "complete", "door", "hide")
 MUSIC_TRACKS = ("menu", "theme")
 
-# Music is mixed quieter than the effects so the alert sounds are always easy to hear.
 MUSIC_GAIN = 0.55
 
 _enabled = False
@@ -28,7 +15,7 @@ _sfx_vol = 0.7
 
 
 def pre_init():
-    """Call BEFORE pygame.init(): a small buffer makes sound effects feel instant."""
+
     try:
         pygame.mixer.pre_init(44100, -16, 2, 512)
     except pygame.error:
@@ -77,7 +64,7 @@ def play_sfx(name):
 
 
 def play_music(name="theme"):
-    """Start a looping track. Does nothing if that track is already playing."""
+   
     global _current_track
     if not _enabled or _current_track == name:
         return
