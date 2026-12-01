@@ -15,7 +15,7 @@ class MenuScene(Scene):
             Button("Settings", self.settings),
             Button("Quit", self.quit),
         ], SCREEN_W // 2, 270)
-        audio.play_music()
+        audio.play_music("menu")
 
     def play(self):
         from scenes.level_select import LevelSelectScene

@@ -8,7 +8,7 @@ from config import SAVE_PATH
 
 
 def _defaults():
-    return {"unlocked": 1, "stars": {}, "settings": {"music": 70, "sfx": 70}}
+    return {"unlocked": 1, "stars": {}, "settings": {"music": 70, "sfx": 70, "fullscreen": False}}
 
 
 def load(path=SAVE_PATH):
@@ -28,6 +28,8 @@ def load(path=SAVE_PATH):
                     v = raw["settings"].get(k)
                     if isinstance(v, int) and 0 <= v <= 100:
                         data["settings"][k] = v
+                if isinstance(raw["settings"].get("fullscreen"), bool):
+                    data["settings"]["fullscreen"] = raw["settings"]["fullscreen"]
     except (OSError, ValueError):
         pass
     return data
