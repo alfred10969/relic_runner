@@ -1,11 +1,11 @@
 # Assets
 
-The game runs with NO asset files (it draws placeholder shapes and plays no sound).
-Drop files here and the audio picks them up automatically:
+Everything here is optional: the game runs without these files (it just stays silent).
 
-- `sounds/<name>.wav` (or .ogg): `click`, `pickup`, `alert`, `spotted`, `caught`, `complete`, `door`, `hide`
-- `music/theme.ogg` (or .mp3 / .wav): looping background music
+- `sounds/<name>.wav` (or .ogg / .mp3): `click`, `pickup`, `alert`, `spotted`, `caught`, `complete`, `door`, `hide`
+- `music/<name>.ogg` (or .wav / .mp3): `menu` (menus), `theme` (during a level)
 - `images/`: reserved for sprites. To use them, change the `draw()` methods in
   `player.py`, `guards.py`, `objects.py` and `world.py` (only the drawing code changes).
 
-Add every file you use to `../CREDITS.md`.
+The current sounds and music were created by `../tools/generate_audio.py`.
+Replace any file with your own of the same name. Add every file you use to `../CREDITS.md`.

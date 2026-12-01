@@ -9,6 +9,7 @@ LINES = [
     ("Sneak", "Hold SHIFT: slower, but guards notice you later and only from closer"),
     ("Hide", "Press E next to an urn or alcove (not while a guard is watching you)"),
     ("Pause", "ESC"),
+    ("Screen", "F11 or Alt+Enter: fullscreen on / off"),
     ("", ""),
     ("Goal", "Collect every RELIC to unlock the glowing exit, then escape."),
     ("Bonus", "Teal bonus items are optional but earn a star."),
@@ -30,11 +31,11 @@ class HowToPlayScene(Scene):
     def draw(self, surface):
         surface.fill(COLORS["bg"])
         draw_text(surface, self.app.font(56), "How to Play", COLORS["relic"], center=(SCREEN_W // 2, 60))
-        y = 120
+        y = 108
         for head, text in LINES:
             if head:
                 draw_text(surface, self.app.font(26), head, COLORS["relic"], topleft=(50, y))
             draw_text(surface, self.app.font(24), text, COLORS["text"], topleft=(150, y + 2))
-            y += 34
+            y += 31
         draw_text(surface, self.app.font(24), "Press any key to go back", COLORS["text_dim"],
                   center=(SCREEN_W // 2, SCREEN_H - 40))

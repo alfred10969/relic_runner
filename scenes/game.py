@@ -19,6 +19,7 @@ class GameScene(Scene):
     def __init__(self, app, data, index):
         super().__init__(app)
         self.data, self.index = data, index
+        audio.play_music("theme")
         self.world = World(data.rows)
         self.world_surface = self.world.render()
         self.player = Player(data.start)

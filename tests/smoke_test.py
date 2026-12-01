@@ -185,6 +185,162 @@ def test_broken_level_is_reported(app):
     print("ok  missing level file gives a clear error")
 
 
+def test_audio_files_exist_and_load(app):
+    import audio
+    for name in audio.SFX_NAMES:
+        path = audio._find("sounds", name)
+        assert path, f"missing sound effect: {name}"
+        if audio._enabled:
+            assert pygame.mixer.Sound(path).get_length() > 0.05, name
+    for name in audio.MUSIC_TRACKS:
+        path = audio._find("music", name)
+        assert path, f"missing music track: {name}"
+        if audio._enabled:
+            pygame.mixer.music.load(path)
+    print("ok  every sound effect and music track exists and loads")
+
+
+def test_music_follows_the_scene(app):
+    import audio
+    from scenes.menu import MenuScene
+    if not audio._enabled:
+        print("--  (no audio device: music switching not tested)")
+        return
+    MenuScene(app)
+    assert audio.current_track() == "menu"
+    new_game(app, 1)
+    assert audio.current_track() == "theme"
+    MenuScene(app)
+    assert audio.current_track() == "menu"
+    print("ok  menu music in menus, gameplay music in levels")
+
+
+def test_gameplay_sounds_are_triggered(app):
+    import audio
+    played = []
+    original = audio.play_sfx
+    audio.play_sfx = played.append
+    try:
+        press()
+        game = new_game(app, 1)
+        relic = game.relics[0]
+        game.player.x, game.player.y = relic.x, relic.y
+        game.update(DT)
+        assert "pickup" in played
+        guard = game.guards[0]
+        guard.facing = 0
+        game.player.x, game.player.y = guard.x + 90, guard.y
+        for _ in range(60 * 10):
+            game.update(DT)
+            if isinstance(app.scene, CaughtScene):
+                break
+        for name in ("alert", "spotted", "caught"):
+            assert name in played, (name, played)
+        assert played.index("alert") < played.index("spotted") < played.index("caught")
+    finally:
+        audio.play_sfx = original
+    print("ok  pickup, alert, spotted and caught sounds play at the right moments")
+
+
+def test_fullscreen_scaling_and_mouse_mapping(app):
+    press()
+    app.fullscreen = False
+    app._windowed_size = (1600, 900)                 # a 16:9 window: the 4:3 canvas gets side bars
+    app._set_mode()
+    app._layout()
+    x, y, w, h = app._view
+    assert (x, y, w, h) == (200, 0, 1200, 900), app._view
+    assert app.to_canvas((200, 0)) == (0, 0)
+    assert app.to_canvas((800, 450)) == (400, 300)
+    assert app.to_canvas((1400, 900)) == (800, 600)
+    app.scene.draw(app.screen)
+    app.present()                                    # non-integer scale path
+    app._windowed_size = (1600, 1200)                # exact 2x
+    app._set_mode()
+    app._layout()
+    assert app._view == (0, 0, 1600, 1200)
+    app.present()
+    before = app.fullscreen
+    app.toggle_fullscreen()
+    assert app.fullscreen != before
+    app.scene.draw(app.screen)
+    app.present()
+    app.toggle_fullscreen()
+    assert app.fullscreen == before
+    app._windowed_size = (800, 600)
+    app._set_mode()
+    app._layout()
+    assert app._view == (0, 0, 800, 600)
+    print("ok  fullscreen toggle, letterboxed scaling and mouse position mapping")
+
+
+def test_settings_fullscreen_row(app):
+    from scenes.settings import SettingsScene
+    from scenes.menu import MenuScene
+    sc = SettingsScene(app)
+    app.change_scene(sc)
+    sc.draw(app.screen)
+    rects = sc.row_rects + [sc.fs_rect, sc.back_rect]
+    for i, a in enumerate(rects):
+        assert a.bottom <= 600 and a.top >= 0
+        for b in rects[i + 1:]:
+            assert not a.colliderect(b), "settings rows overlap"
+    before = app.fullscreen
+    sc.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, {"pos": sc.fs_rect.center, "button": 1}))
+    assert app.fullscreen != before
+    sc.selected = 2
+    sc.handle_event(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_RETURN, "mod": 0}))
+    assert app.fullscreen == before
+    sc.selected = 2
+    sc.handle_event(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_DOWN, "mod": 0}))
+    assert sc.selected == 3
+    sc.handle_event(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_RETURN, "mod": 0}))
+    assert isinstance(app.scene, MenuScene)
+    print("ok  settings screen has a working fullscreen option")
+
+
+def test_fullscreen_setting_is_saved_and_loaded(app):
+    path = "/tmp/test_save_fs.json"
+    data = {"unlocked": 1, "stars": {}, "settings": {"music": 70, "sfx": 70, "fullscreen": True}}
+    import json
+    with open(path, "w") as f:
+        json.dump(data, f)
+    assert save_system.load(path)["settings"]["fullscreen"] is True
+    with open(path, "w") as f:
+        json.dump({"settings": {"fullscreen": "yes please"}}, f)           # bad value -> default
+    assert save_system.load(path)["settings"]["fullscreen"] is False
+    print("ok  fullscreen setting loads from the save file (bad values ignored)")
+
+
+def test_how_to_play_fits_on_screen(app):
+    from scenes.how_to_play import HowToPlayScene, LINES
+    HowToPlayScene(app).draw(app.screen)
+    last_text_bottom = 108 + 31 * len(LINES)
+    assert last_text_bottom < 600 - 40 - 12, last_text_bottom               # clear of the footer text
+    print("ok  how-to-play text fits above the footer")
+
+
+def test_generated_endless_levels_are_valid(app):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "check_levels", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "check_levels.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for i in range(level_count() + 1, level_count() + 41):
+        data = load_level(i)
+        opened = set()
+        while True:
+            seen = mod.reachable(data, opened)
+            new = {k for k, pos in data.keys if pos in seen} - opened
+            if not new:
+                break
+            opened |= new
+        assert all(d in opened for d, _ in data.doors), f"level {i}: a door can never be opened"
+        assert data.exit in seen and all(r in seen for r in data.relics), f"level {i}: unreachable item"
+    print("ok  40 generated endless levels are all solvable")
+
+
+
 if __name__ == "__main__":
     app = App()
     # Keep the tests from touching the real save file.

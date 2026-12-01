@@ -1,4 +1,5 @@
 import pygame
+import audio
 import save_system
 from config import SCREEN_W, COLORS
 from level_loader import level_count, level_title
@@ -11,6 +12,7 @@ PER_PAGE = 5
 class LevelSelectScene(Scene):
     def __init__(self, app, page=None):
         super().__init__(app)
+        audio.play_music("menu")
         highest = max(level_count(), app.save["unlocked"])
         self.max_page = (highest - 1) // PER_PAGE
         self.page = self.max_page if page is None else max(0, min(page, self.max_page))
