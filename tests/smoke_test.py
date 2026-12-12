@@ -341,6 +341,12 @@ def test_generated_endless_levels_are_valid(app):
 
 
 
+def test_selftest_passes(app):
+    from main import selftest
+    assert selftest() == 0, "selftest found missing levels or sounds"
+    print("ok  selftest (used to verify the packaged .exe) passes")
+
+
 if __name__ == "__main__":
     app = App()
     # Keep the tests from touching the real save file.

@@ -5,11 +5,30 @@ Tweak numbers here instead of hunting through the game code. Every value in the
 during playtesting.
 """
 import os
+import sys
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# When the game is packaged into an .exe (PyInstaller), the levels and assets are unpacked
+# next to the program, and the save file must go to the user's own folder (the program
+# folder may be read-only, for example on a school computer or a locked flash drive).
+FROZEN = getattr(sys, "frozen", False)
+BASE_DIR = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
 LEVEL_DIR = os.path.join(BASE_DIR, "levels")
 ASSET_DIR = os.path.join(BASE_DIR, "assets")
-SAVE_PATH = os.path.join(BASE_DIR, "save.json")
+
+
+def _save_path():
+    if FROZEN:
+        root = os.environ.get("APPDATA") or os.path.expanduser("~")        # Windows: %APPDATA%
+        folder = os.path.join(root, "RelicRunner")
+        try:
+            os.makedirs(folder, exist_ok=True)
+            return os.path.join(folder, "save.json")
+        except OSError:
+            pass
+    return os.path.join(BASE_DIR, "save.json")
+
+
+SAVE_PATH = _save_path()
 
 TITLE = "Relic Runner"          # working title, see GDD section A1
 TILE = 32                       # tile size in pixels

@@ -130,6 +130,25 @@ problems. The files are already in `assets/`, so you do not need to run anything
   the mouse through `event.pos` or `app.mouse_pos()`. Do not use `pygame.mouse.get_pos()` directly,
   because it returns window pixels, not canvas pixels.
 
+## Building the Windows .exe
+
+A Windows `.exe` can only be built **on Windows** (not inside WSL or Linux).
+
+1. Copy the project folder to a normal Windows folder (for example your Desktop). Do not build from
+   inside `\\wsl$\...`, because Command Prompt cannot work from there.
+2. Install Python 3.11 or 3.12 for Windows from python.org (tick "Add python.exe to PATH").
+3. Double-click **`build_windows.bat`**. It installs the tools, builds the game, tests the result and
+   makes a zip.
+4. Results are in `dist\`:
+   - `dist\RelicRunner\RelicRunner.exe` (the game, with its files in the same folder)
+   - `dist\RelicRunner_Windows.zip` (the whole folder, ready to share)
+
+Details: `relic_runner.spec` is the build recipe (it bundles `levels/` and `assets/`), and
+`PLAYER_README.txt` is the instruction sheet that is copied next to the .exe. When the game runs as
+an .exe, the save file is stored in `%APPDATA%\RelicRunner\save.json` instead of the program folder.
+`RelicRunner.exe --selftest` checks that the levels and sounds were packaged correctly.
+Never commit `build/` or `dist/` to Git (they are in `.gitignore`).
+
 ## Testing
 
 ```
