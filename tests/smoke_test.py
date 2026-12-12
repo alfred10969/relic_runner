@@ -274,6 +274,29 @@ def test_fullscreen_scaling_and_mouse_mapping(app):
     print("ok  fullscreen toggle, letterboxed scaling and mouse position mapping")
 
 
+def test_window_resized_between_layout_and_present(app):
+    """Regression test: the window changes size AFTER the layout was calculated
+    (this crashed the .exe with 'subsurface rectangle outside surface area')."""
+    press()
+    app._windowed_size = (1600, 900)
+    app.fullscreen = False
+    app._set_mode()
+    app._layout()                                          # layout for a big window ...
+    pygame.display.set_mode((700, 500), pygame.RESIZABLE)  # ... then the window shrinks
+    app.scene.draw(app.screen)
+    app.present()                                          # must not raise
+    assert app._view[0] + app._view[2] <= 700 and app._view[1] + app._view[3] <= 500
+    for size in ((1920, 1080), (300, 200), (801, 601), (2000, 300), (100, 100)):    # many sizes in a row
+        pygame.display.set_mode(size, pygame.RESIZABLE)
+        app.present()
+        x, y, w, h = app._view
+        assert x >= 0 and y >= 0 and x + w <= size[0] and y + h <= size[1], (size, app._view)
+    app._windowed_size = (800, 600)
+    app._set_mode()
+    app._layout()
+    print("ok  resizing the window at any moment never crashes the game")
+
+
 def test_settings_fullscreen_row(app):
     from scenes.settings import SettingsScene
     from scenes.menu import MenuScene

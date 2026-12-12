@@ -90,18 +90,28 @@ class App:
 
     def present(self):
         """Scale the canvas onto the window and show it."""
+        # The window can be resized by the user or by Windows (maximize, snap, restore) at any
+        # moment, even between the start of this frame and now. So always work out the layout
+        # from the window's size RIGHT NOW instead of trusting the one from earlier in the frame.
+        self._layout()
         win = pygame.display.get_surface()
         x, y, w, h = self._view
+        win_w, win_h = win.get_size()
+        if x < 0 or y < 0 or x + w > win_w or y + h > win_h:             # window minimised or mid-resize
+            return                                                        # skip this frame; the next one is fine
         if (x, y) != (0, 0):
             win.fill((0, 0, 0))                                           # black bars
         if (w, h) == (SCREEN_W, SCREEN_H):
             win.blit(self.screen, (x, y))
         else:
-            dest = win.subsurface((x, y, w, h))
-            if w % SCREEN_W == 0 and h % SCREEN_H == 0:
-                pygame.transform.scale(self.screen, (w, h), dest)         # exact multiple: crisp
-            else:
-                pygame.transform.smoothscale(self.screen, (w, h), dest)
+            try:
+                dest = win.subsurface((x, y, w, h))
+                if w % SCREEN_W == 0 and h % SCREEN_H == 0:
+                    pygame.transform.scale(self.screen, (w, h), dest)     # exact multiple: crisp
+                else:
+                    pygame.transform.smoothscale(self.screen, (w, h), dest)
+            except (ValueError, pygame.error):
+                return                                                    # never crash the game over one frame
         pygame.display.flip()
 
     # ---- main loop ----------------------------------------------------------
